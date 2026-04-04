@@ -64,6 +64,10 @@ All API calls will utilize the App Router's robust fetching capabilities and Ser
 - **Clothing Suggestions (`ClothingAdvisor` component):**
   - A business logic function maps current temperature and conditions to apparel.
   - _Example:_ Temp < 10°C & Rain -> "Heavy Coat & Umbrella"; Temp > 25°C & Clear -> "T-Shirt & Sunglasses".
+- **Client-Side Document Generation (PDF Export):**
+  - The "Export Analysis PDF" feature captures the dashboard's high-fidelity glassmorphic containers into a 2x scale PNG using `html-to-image`, then embeds it into an A4 PDF archive with a localized timestamp and data integrity signature (Data Source: Open-Meteo).
+  - **Technical Note (CSS Compatibility):** Switched from `html2canvas` to `html-to-image` to natively support modern CSS color spaces (LAB, OKLCH) and complex gradients. The export engine utilizes a `.exporting-pdf` class toggle on the body to force `color-interpolation-filters: sRGB` and disable backdrop blurs, ensuring maximum stability across high-gamut displays.
+  - **Technical Note (Layout & Clipping):** To ensure full-length document generation without clipping (especially at the bottom of the dashboard), the export logic uses `scrollHeight` for dynamic height calculation. This is paired with an `orientation: 'p'` PDF format and proportional width scaling to maintain a premium "framed" look with `p-16` internal padding.
 
 ---
 
@@ -72,6 +76,7 @@ All API calls will utilize the App Router's robust fetching capabilities and Ser
 - **Layout Stability:** All glass panels will have explicit `min-height` and `min-width` via Tailwind (`min-h-[120px]`).
 - **Hydration Guards**: Client-side `hasMounted` pattern implemented for UI stability to prevent SSR hydration mismatches caused by browser extensions modifying SVGs (like Lucide icons). Additionally, `suppressHydrationWarning` is safely applied to the root `<html>` tag to prevent errors from unavoidable extension attribute injections (like Dark Reader).
 - **Skeleton Loading:** Implement `react-loading-skeleton` or Tailwind `animate-pulse` blocks. We will use Next.js `loading.tsx` and React `Suspense` boundaries for progressive rendering.
+- **Hook Execution Order**: To prevent React rendering errors, all state and effect hooks are positioned at the top-level of the component, strictly before any conditional logic or early returns. This ensures a stable hook signature across every render cycle, even when sensors are offline or fetching data.
 - **Responsive Breakpoints:**
   - Mobile (default): Stacked layout.
   - Tablet (`md:`): Grid with 2 columns.

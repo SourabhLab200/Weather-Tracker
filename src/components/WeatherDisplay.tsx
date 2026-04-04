@@ -6,7 +6,10 @@ import { motion, Variants } from "framer-motion";
 import { ThreeWeatherStage, get3DWeatherState } from "./ThreeWeatherStage";
 import { HourlyForecast } from "./HourlyForecast";
 import { MetricGrid } from "./MetricGrid";
-import { Sun, Cloud, CloudRain, Snowflake, Info, Calendar, Shirt, Terminal } from "lucide-react";
+import { Sun, Cloud, CloudRain, Snowflake, Info, Calendar, Shirt, Terminal, Loader2, Check, Sparkles, FileDown } from "lucide-react";
+import { useState, useRef } from "react";
+import { toPng } from "html-to-image";
+import jsPDF from "jspdf";
 
 // Simple weather code to icon mapper with neon glow
 function getWeatherIcon(code: number) {
@@ -43,6 +46,69 @@ const itemVariants: Variants = {
 export function WeatherDisplay() {
   const { location } = useWeatherStore();
   const { data, isLoading, error } = useWeather();
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [reportReady, setReportReady] = useState(false);
+  const dashboardRef = useRef<HTMLDivElement>(null);
+
+  const handleExportPDF = async () => {
+    const currentLocation = location;
+    if (!dashboardRef.current || !data || !currentLocation) return;
+    
+    setIsGenerating(true);
+    document.body.classList.add("exporting-pdf");
+    
+    try {
+      // Use html-to-image for better support of modern CSS color spaces
+      const imgData = await toPng(dashboardRef.current, {
+        quality: 1.0,
+        backgroundColor: "#020617",
+        pixelRatio: 2,
+        width: dashboardRef.current.scrollWidth,
+        height: dashboardRef.current.scrollHeight,
+        style: {
+          padding: '0',
+          margin: '0',
+        },
+        filter: (node) => {
+          // Ignore WebGL canvas and other potentially problematic elements
+          const tagName = (node as HTMLElement).tagName?.toLowerCase();
+          return tagName !== "canvas";
+        }
+      });
+      
+      const imgWidth = 210;
+      const imgHeight = (dashboardRef.current.scrollHeight * imgWidth) / dashboardRef.current.scrollWidth;
+      
+      const pdf = new jsPDF({
+        orientation: 'p',
+        unit: 'mm',
+        format: [imgWidth, imgHeight]
+      });
+      
+      pdf.setProperties({
+        title: `Weather Analysis - ${currentLocation.name}`,
+        subject: "Atmospheric Telemetry Report",
+        creator: "WeatherEthereal Protocol",
+      });
+
+      pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+      
+      // Footer/Compliance
+      pdf.setFontSize(8);
+      pdf.setTextColor(150, 150, 150);
+      pdf.text(`Data Source: Open-Meteo Integration | Timestamp: ${new Date().toLocaleString()}`, 10, pdf.internal.pageSize.height - 10);
+      
+      pdf.save(`Weather_Report_${currentLocation.name.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.pdf`);
+      
+      setReportReady(true);
+      setTimeout(() => setReportReady(false), 3000);
+    } catch (err) {
+      console.error("PDF Export Protocol Failure:", err);
+    } finally {
+      setIsGenerating(false);
+      document.body.classList.remove("exporting-pdf");
+    }
+  };
 
   if (!location) {
     return (
@@ -86,22 +152,23 @@ export function WeatherDisplay() {
 
   return (
     <motion.div 
+      ref={dashboardRef}
       layout
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="w-full max-w-7xl mt-24 flex flex-col gap-10 z-10 pb-20"
+      className="w-full max-w-7xl mt-24 flex flex-col gap-10 z-10 p-16 pb-20 overflow-visible"
     >
       
       {/* Immersive Weather Hero */}
       <motion.section variants={itemVariants} className="relative w-full h-[540px] rounded-[3.5rem] overflow-hidden group border border-white/5 shadow-2xl">
         {/* R3F Stage Background */}
-        <div className="absolute inset-0 z-0 bg-[#020617]">
+        <div className="absolute inset-0 z-0 bg-[#020617]" data-html2canvas-ignore="true">
           <ThreeWeatherStage weatherCode={current.weather_code} />
           {/* Depth Masks */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_50%,transparent_0%,#020617_85%)] opacity-80" />
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#020617] via-[#020617]/50 to-transparent z-10" />
         </div>
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#020617] via-[#020617]/50 to-transparent z-10" />
 
         {/* Content Overlay */}
         <div className="relative z-20 h-full p-16 flex flex-col justify-between transition-all duration-1000 neon-cyan">
@@ -217,8 +284,31 @@ export function WeatherDisplay() {
               ))}
             </div>
 
-            <button className="mt-8 w-full py-6 rounded-3xl bg-white text-[#020617] font-display font-bold text-xs uppercase tracking-[0.3em] hover:bg-slate-200 transition-all active:scale-95 shadow-[0_25px_50px_-12px_rgba(255,255,255,0.25)]">
-              Initialize Report
+            <button 
+              onClick={handleExportPDF}
+              disabled={isGenerating}
+              className={`mt-12 w-full py-6 rounded-3xl font-display font-bold text-xs uppercase tracking-[0.3em] transition-all active:scale-95 flex items-center justify-center gap-3 ${
+                reportReady 
+                  ? "bg-emerald-500 text-white shadow-[0_0_30px_rgba(16,185,129,0.4)]" 
+                  : "bg-white text-[#020617] hover:bg-slate-200 shadow-[0_25px_50px_-12px_rgba(255,255,255,0.25)]"
+              }`}
+            >
+              {isGenerating ? (
+                <>
+                  <Loader2 size={16} className="animate-spin text-cyan-500" />
+                  Generating Archive...
+                </>
+              ) : reportReady ? (
+                <>
+                  <Check size={16} />
+                  Export Optimized
+                </>
+              ) : (
+                <>
+                  <FileDown size={14} />
+                  Export Analysis PDF
+                </>
+              )}
             </button>
           </motion.div>
         </aside>

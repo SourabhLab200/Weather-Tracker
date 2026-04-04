@@ -56,6 +56,10 @@
 - [x] Smart Recommendations & Thermal Clothing Logic
 - [x] Fix Server-Side Motion Error in Header
 - [x] Neon-Glassmorphism Aesthetic Overhaul
+- [x] Fix Hook Execution Order in WeatherDisplay
+- [x] Implement PDF Export Logic
+- [x] Replace html2canvas with html-to-image for Lab color support
+- [x] Fix Button Clipping and Internal Spacing
 - [ ] Historical Data Widget with Date Range Picker
 - [ ] Tracked Coordinates (Favorites) via localStorage
 
