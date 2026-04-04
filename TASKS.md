@@ -36,3 +36,15 @@
 - [x] Resolve Hydration Mismatch in Header/SearchBar
 - [x] Fix Root Layout Hydration Error
 
+# Phase 4: Visual Polish & 3D Integration
+- [x] Motion System (Framer Motion)
+  - [x] Install framer-motion
+  - [x] Implement staggered animations for WeatherDisplay
+  - [x] Add hover scale and glare effects on weather cards
+- [x] 3D Weather Visualization (React Three Fiber)
+  - [x] Install three @types/three @react-three/fiber
+  - [x] Create dynamic 3D Weather Stage (`ThreeWeatherStage.tsx`)
+  - [x] Render Sunny / Rainy states with 3D elements and Particle system
+  - [x] Dynamic WMO 3D Mapping logic implemented
+  - [x] Full Container 3D Background & Layering Fix
+
