@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { Sun, Cloud, CloudRain, Snowflake } from "lucide-react";
+import { Sun, Cloud, CloudRain, Snowflake, ChevronLeft, ChevronRight } from "lucide-react";
 import { get3DWeatherState } from "./ThreeWeatherStage";
+import { useRef } from "react";
 
 interface HourlyForecastProps {
   hourly: {
@@ -20,6 +21,8 @@ function getWeatherIcon(code: number) {
 }
 
 export function HourlyForecast({ hourly, weatherCode }: HourlyForecastProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   // Get next 24 hours
   const now = new Date();
   const next24 = hourly.time.map((t, i) => ({
@@ -27,6 +30,16 @@ export function HourlyForecast({ hourly, weatherCode }: HourlyForecastProps) {
     temp: hourly.temperature_2m[i],
     code: hourly.weather_code[i]
   })).filter(item => new Date(item.time) >= now).slice(0, 24);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 300;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
 
   return (
     <motion.div 
@@ -37,16 +50,27 @@ export function HourlyForecast({ hourly, weatherCode }: HourlyForecastProps) {
       <div className="flex items-center justify-between mb-2">
         <h3 className="font-display text-slate-100 text-xl font-medium tracking-tight">24-Hour Atmospheric Flow</h3>
         <div className="flex gap-3">
-           <button className="p-2.5 rounded-full glass-card hover:bg-white/10 transition-all border border-white/5 active:scale-90">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400"><path d="m15 18-6-6 6-6"/></svg>
+           <button 
+             onClick={() => scroll('left')}
+             className="p-2.5 rounded-full glass-card hover:bg-white/10 transition-all border border-white/5 active:scale-90"
+             aria-label="Scroll left"
+           >
+              <ChevronLeft size={18} className="text-slate-400" />
            </button>
-           <button className="p-2.5 rounded-full glass-card hover:bg-white/10 transition-all border border-white/5 active:scale-90">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400"><path d="m9 18 6-6-6-6"/></svg>
+           <button 
+             onClick={() => scroll('right')}
+             className="p-2.5 rounded-full glass-card hover:bg-white/10 transition-all border border-white/5 active:scale-90"
+             aria-label="Scroll right"
+           >
+              <ChevronRight size={18} className="text-slate-400" />
            </button>
         </div>
       </div>
 
-      <div className="flex gap-5 overflow-x-auto pb-6 scrollbar-hide snap-x">
+      <div 
+        ref={scrollRef}
+        className="flex gap-5 overflow-x-auto pb-6 scrollbar-hide snap-x scroll-smooth"
+      >
         {next24.map((item) => {
           const date = new Date(item.time);
           const hour = date.getHours();
