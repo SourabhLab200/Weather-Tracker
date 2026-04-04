@@ -1,0 +1,102 @@
+# WeatherApp Execution Plan
+
+## 1. Project Overview & Stitch Design Context
+
+Based on the parsed Stitch design assets and tokens (Glassmorphic dark-mode palette, premium typography, dynamic atmospheric effects), this technical execution plan details the architecture and roadmap for building the **WeatherApp** using **Next.js (App Router)** and **Tailwind CSS**.
+
+### Design System Mapping (Stitch to Tailwind)
+
+- **Colors:** Deep midnight blues (`#0a0f1d`), translucent glacier whites (`rgba(255, 255, 255, 0.05)`), dynamic atmospheric gradients (e.g., sunrise orange-pink `#ff7b54` to `#ffb26b`).
+- **Typography:** `Inter` for functional data readouts, `Outfit` or a sleek sans-serif for hero metrics.
+- **Effects:** Premium glassmorphism (backdrop blurs, subtle 1px semi-transparent borders, inner shadows for depth).
+
+---
+
+## 2. Component Hierarchy
+
+The UI is divided into semantic, reusable components mapping to the Stitch layers:
+
+- **`WeatherLayout` (Root container)**: Manages dynamic background transitions based on weather state.
+- **`Header & SearchBar` (Top Layer)**:
+  - `LocateMeBtn`: Uses Geolocation API.
+  - `CitySearchInput`: Autocomplete dropdown powered by Open-Meteo Geocoding.
+  - `UnitToggle`: C/F switch.
+- **`CurrentWeather` (Hero Section)**:
+  - `MainTemp`: Huge, dynamic typography.
+  - `WeatherIcon`: 3D/animated icon representing current state.
+  - `MetricsGrid`: Wind, humidity, UV index in glass cards.
+- **`ForecastList` (7-Day Forecast)**:
+  - `ForecastCard`: Horizontal scrollable or vertical list of upcoming days.
+- **`HistoryChart` (Historical Data)**:
+  - `TemperatureChart`: Interactive area chart for past dates using Recharts or an SVG-based library.
+
+---
+
+## 3. State Management Strategy
+
+We will use a combination of React Context and custom hooks alongside `localStorage` for persistence:
+
+1. **`useWeatherStore` (Zustand or React Context)**:
+   - `city`: Current selected location (lat, lon, name).
+   - `unit`: 'celsius' or 'fahrenheit'. Persisted to `localStorage`.
+   - `dateRange`: For historical fetching.
+2. **`useGeolocation` hook**:
+   - Requests browser location permissions.
+   - Triggers reverse geocoding to resolve coordinates to a readable city name.
+
+---
+
+## 4. API Integration Strategy
+
+All API calls will utilize the App Router's robust fetching capabilities and Server/Client separation.
+
+- **Geocoding:** User searches to `https://geocoding-api.open-meteo.com/v1/search`.
+- **Weather Data:** Combined endpoint calls to `https://api.open-meteo.com/v1/forecast` and `https://archive-api.open-meteo.com/v1/archive` (for historical charts).
+- **Data Fetching Pattern:** We will use **TanStack Query (React Query)** on the client side to handle caching, background refetching, and smooth stale-while-revalidate UX, eliminating layout thrashing.
+
+---
+
+## 5. Logic for "Free" Enhancements
+
+- **Dynamic Backgrounds:**
+  - A utility function `getTimeAndWeatherType()` calculates if it's day/night and the weather condition (clear, rain, snow).
+  - CSS variables for gradients or React Three Fiber components will smoothly interpolate based on these classes.
+- **Clothing Suggestions (`ClothingAdvisor` component):**
+  - A business logic function maps current temperature and conditions to apparel.
+  - _Example:_ Temp < 10°C & Rain -> "Heavy Coat & Umbrella"; Temp > 25°C & Clear -> "T-Shirt & Sunglasses".
+
+---
+
+## 6. Testing & Performance Plan
+
+- **Layout Stability:** All glass panels will have explicit `min-height` and `min-width` via Tailwind (`min-h-[120px]`).
+- **Skeleton Loading:** Implement `react-loading-skeleton` or Tailwind `animate-pulse` blocks. We will use Next.js `loading.tsx` and React `Suspense` boundaries for progressive rendering.
+- **Responsive Breakpoints:**
+  - Mobile (default): Stacked layout.
+  - Tablet (`md:`): Grid with 2 columns.
+  - Desktop (`lg:`/`xl:`): 3-column dashboard layout mimicking a high-end command center.
+
+---
+
+## 7. Task-by-Task Implementation Checklist
+
+- [x] **Phase 1: Setup & Architecture**
+  - [x] Initialize Next.js App Router project with Tailwind CSS.
+  - [x] Configure `tailwind.config.ts` with Stitch design tokens (colors, fonts, glass plugins).
+  - [x] Set up TanStack Query provider.
+- [/] **Phase 2: Core Components & Layout**
+  - [ ] Build global `WeatherLayout` with dynamic background logic.
+  - [x] Implement `Header`, `SearchBar` (with Autocomplete), and `UnitToggle`.
+  - [ ] Build glassmorphic UI shells (Cards, Grids) without data.
+- [ ] **Phase 3: State & API Integration**
+  - [ ] Implement `useWeatherStore` and sync `unit` preference with `localStorage`.
+  - [ ] Build `useGeolocation` hook and integrate.
+  - [ ] Connect Open-Meteo API handlers (Current, 7-Day, Historical).
+- [ ] **Phase 4: Data Visualization & Enhancements**
+  - [ ] Implement `CurrentWeather` and `ForecastList` with real data.
+  - [ ] Integrate React/ECharts or Recharts for `HistoryChart`.
+  - [ ] Build and insert the `ClothingAdvisor` feature.
+- [ ] **Phase 5: Polish & Performance Optimization**
+  - [ ] Apply skeleton loaders to all `Suspense` boundaries.
+  - [ ] Refine micro-animations and hover states.
+  - [ ] Perform Lighthouse audit and finalize responsive tweaks.
