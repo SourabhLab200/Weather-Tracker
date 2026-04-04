@@ -101,6 +101,7 @@ All API calls will utilize the App Router's robust fetching capabilities and Ser
   - [x] Header-Integrated Navigation (Dashboard, History, Favorites).
   - [x] Build 24-Hour Atmospheric Flow horizontal scroll.
   - [x] Refactor Metrics into 2x2 grid for high-density telemetry.
+  - [x] **Vibrant Data Visualization Strategy**: Overhauled the dark UI into a futuristic Neon-Glassmorphism theme. Implemented constant glass blur (backdrop-blur-12px) and specific atmospheric neon pulses (.neon-sunny, .neon-rainy, .neon-storm) that adapt to live weather states, creating a high-end "Ethereal" aesthetic.
   - [ ] Develop Historical Data Widget with Archive API integration.
   - [ ] Create Footer Favorites (Tracked Coordinates) with localStorage.
   - **Client Component Strategy**: All interactive components using Framer Motion or Three.js are explicitly marked with `'use client';` for full SSR compatibility.

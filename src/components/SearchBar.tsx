@@ -78,7 +78,7 @@ export function SearchBar() {
   };
 
   return (
-    <div ref={wrapperRef} className="relative w-full max-w-md z-50">
+    <div ref={wrapperRef} className="relative w-full z-50">
       <form onSubmit={handleSearch} className="relative flex items-center group">
         <span className="absolute inset-y-0 left-4 flex items-center text-on-surface-variant transition-colors group-focus-within:text-surface-tint">
           {mounted ? (

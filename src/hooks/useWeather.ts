@@ -12,7 +12,7 @@ export function useWeather() {
       const queryParams = new URLSearchParams({
         latitude: location.latitude.toString(),
         longitude: location.longitude.toString(),
-        current: 'temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,visibility',
+        current: 'temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,uv_index,visibility',
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,uv_index_max',
         hourly: 'temperature_2m,weather_code',
         timezone: 'auto',

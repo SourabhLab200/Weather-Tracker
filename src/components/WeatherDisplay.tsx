@@ -3,24 +3,25 @@
 import { useWeatherStore } from "@/store/useWeatherStore";
 import { useWeather } from "@/hooks/useWeather";
 import { motion, Variants } from "framer-motion";
-import { ThreeWeatherStage } from "./ThreeWeatherStage";
+import { ThreeWeatherStage, get3DWeatherState } from "./ThreeWeatherStage";
 import { HourlyForecast } from "./HourlyForecast";
 import { MetricGrid } from "./MetricGrid";
-import { MapPin, Info, Sun, Cloud, CloudRain } from "lucide-react";
+import { Sun, Cloud, CloudRain, Snowflake, Info, Calendar, Shirt, Terminal } from "lucide-react";
 
-// Simple weather code to icon mapper
+// Simple weather code to icon mapper with neon glow
 function getWeatherIcon(code: number) {
-  if (code === 0) return <Sun size={64} className="text-tertiary-container drop-shadow-md" />;
-  if (code >= 1 && code <= 3) return <Cloud size={64} className="text-secondary drop-shadow-md" />;
-  if (code >= 51 && code <= 67) return <CloudRain size={64} className="text-secondary-container drop-shadow-md" />;
-  return <Cloud size={64} className="text-outline drop-shadow-sm" />;
+  if (code === 0 || code === 1) return <Sun size={28} className="text-amber-300 drop-shadow-[0_0_8px_rgba(252,211,77,0.8)]" />;
+  if (code === 2 || code === 3) return <Cloud size={28} className="text-slate-300 drop-shadow-[0_0_8px_rgba(203,213,225,0.8)]" />;
+  if (code >= 51 && code <= 67) return <CloudRain size={28} className="text-blue-400 drop-shadow-[0_0_8px_rgba(96,165,250,0.8)]" />;
+  if (code >= 71 && code <= 86) return <Snowflake size={28} className="text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />;
+  return <Cloud size={28} className="text-slate-300 drop-shadow-[0_0_8px_rgba(203,213,225,0.8)]" />;
 }
 
-function getClothingRecommendation(temp: number, code: number) {
-  if (temp > 25) return "T-shirt and shorts recommended for current thermal conditions.";
-  if (temp > 15) return "Light jacket or hoodie suggested for this temperature.";
-  if (temp > 5) return "Warm sweater and trousers recommended.";
-  return "Heavy coat and thermals needed for maximum atmospheric protection.";
+function getClothingRecommendation(temp: number) {
+  if (temp > 25) return "Lightweight fabrics and UV protection recommended.";
+  if (temp > 15) return "Standard cotton layers with a light outer shell.";
+  if (temp > 5) return "Thermal base layers and insulated mid-layers advised.";
+  return "Heavy Arctic-grade insulation required for stabilization.";
 }
 
 const containerVariants: Variants = {
@@ -45,36 +46,43 @@ export function WeatherDisplay() {
 
   if (!location) {
     return (
-      <div className="glass-panel w-full max-w-4xl min-h-[200px] rounded-[1.5rem] p-8 mt-12 flex items-center justify-center text-on-surface-variant z-10 transition-all duration-500">
-        No location selected. Search or track location to initialize environmental sensors.
+      <div className="glass-panel w-full max-w-5xl min-h-[200px] rounded-[2rem] p-12 mt-12 flex items-center justify-center text-slate-400 z-10 transition-all duration-500 font-display text-lg tracking-tight">
+        Atmospheric sensors offline. Initialize search sequence to stabilize telemetry.
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="glass-panel w-full max-w-4xl min-h-[200px] rounded-[1.5rem] p-8 mt-12 flex flex-col gap-6 animate-pulse z-10">
-        <div className="h-10 bg-[color-mix(in_srgb,var(--color-outline)_20%,transparent)] rounded w-1/3"></div>
-        <div className="h-24 bg-[color-mix(in_srgb,var(--color-outline)_20%,transparent)] rounded w-1/4"></div>
-        <div className="flex gap-4">
-           <div className="h-16 bg-[color-mix(in_srgb,var(--color-outline)_20%,transparent)] rounded w-1/3"></div>
-           <div className="h-16 bg-[color-mix(in_srgb,var(--color-outline)_20%,transparent)] rounded w-1/3"></div>
+      <div className="w-full max-w-5xl mt-12 flex flex-col gap-10 animate-pulse z-10">
+        <div className="glass-panel h-[500px] rounded-[3rem] w-full bg-white/5 border border-white/5" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-8 space-y-10">
+            <div className="glass-panel h-64 rounded-[2rem] w-full" />
+            <div className="grid grid-cols-2 gap-6">
+              <div className="glass-panel h-40 rounded-2xl" />
+              <div className="glass-panel h-40 rounded-2xl" />
+            </div>
+          </div>
+          <div className="lg:col-span-4">
+             <div className="glass-panel h-full rounded-[2.5rem] w-full min-h-[400px]" />
+          </div>
         </div>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !data?.current) {
     return (
-      <div className="glass-panel border-error text-error w-full max-w-4xl min-h-[200px] rounded-[1.5rem] p-8 mt-12 flex items-center justify-center z-10">
-        Error capturing atmospheric telemetry.
+      <div className="glass-panel border-red-500/50 text-red-400 w-full max-w-5xl min-h-[200px] rounded-[2rem] p-12 mt-12 flex flex-col items-center justify-center z-10 gap-4">
+        <Terminal size={32} />
+        <p className="font-display text-lg">Hardware exception: Failed to capture atmospheric telemetry.</p>
       </div>
     );
   }
 
-  if (!data?.current) return null;
-
   const current = data.current;
+  const weatherState = get3DWeatherState(current.weather_code);
 
   return (
     <motion.div 
@@ -82,133 +90,139 @@ export function WeatherDisplay() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="w-full max-w-5xl mt-12 flex flex-col gap-8 z-10"
+      className="w-full max-w-7xl mt-24 flex flex-col gap-10 z-10 pb-20"
     >
       
-      {/* Current Hero Area */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.5fr,1fr] gap-8">
-        {/* Main Hero Card */}
-        <motion.div variants={itemVariants} className="glass-panel w-full min-h-[420px] rounded-[2rem] p-10 flex flex-col items-start justify-between shadow-2xl relative overflow-hidden group border border-[color-mix(in_srgb,var(--color-outline)_5%,transparent)]">
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-[200%] group-hover:translate-x-[200%] transition-transform duration-1000 ease-in-out pointer-events-none z-20" />
-          
-          {/* Immersive 3D Background - Full Container Shell */}
-          <div className="absolute inset-0 z-0 opacity-90 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none">
-             {/* Dynamic Alpha Mask for edge softening */}
-             <div className="absolute inset-0 z-10 bg-[radial-gradient(circle_at_80%_50%,transparent_0%,var(--color-surface)_100%)] pointer-events-none opacity-80" />
-             <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-surface to-transparent z-10 pointer-events-none" />
-             <ThreeWeatherStage weatherCode={current.weather_code} />
+      {/* Immersive Weather Hero */}
+      <motion.section variants={itemVariants} className="relative w-full h-[540px] rounded-[3.5rem] overflow-hidden group border border-white/5 shadow-2xl">
+        {/* R3F Stage Background */}
+        <div className="absolute inset-0 z-0 bg-[#020617]">
+          <ThreeWeatherStage weatherCode={current.weather_code} />
+          {/* Depth Masks */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_50%,transparent_0%,#020617_85%)] opacity-80" />
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#020617] via-[#020617]/50 to-transparent z-10" />
+        </div>
+
+        {/* Content Overlay */}
+        <div className="relative z-20 h-full p-16 flex flex-col justify-between transition-all duration-1000 neon-cyan">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
+              <span className="text-slate-400 font-label font-bold tracking-[0.4em] uppercase text-[9px]">Sensor Node: ACTIVE</span>
+            </div>
+            <h2 className="text-8xl font-display font-medium text-slate-100 tracking-tighter flex items-center gap-6">
+              {location.name}
+              <div className="px-5 py-2 rounded-full glass-card border border-white/5 text-slate-400 font-label tracking-[0.2em] text-[10px] uppercase align-middle mt-4 shadow-inner">
+                v4.0.2 Stable
+              </div>
+            </h2>
           </div>
 
-          <div className="z-20 relative w-full flex-1 flex flex-col justify-between">
-            <div className="flex flex-col gap-1 mb-8">
-               <div className="flex items-center gap-2 text-on-surface mb-2">
-                 <h2 className="text-4xl font-display font-medium tracking-tight drop-shadow-sm">{location.name}</h2>
-               </div>
-               <p className="text-xs font-label font-bold text-surface-tint opacity-70 uppercase tracking-[0.2em]">
-                  {new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}
-               </p>
-            </div>
-
-            <div className="flex items-end gap-12 mt-4 mb-4">
-              <div className="flex flex-col">
-                <div className="text-[140px] leading-[0.9] font-display font-medium text-on-surface tracking-tighter drop-shadow-2xl flex items-start">
-                   {Math.round(current.temperature_2m)}
-                   <span className="text-[60px] mt-4 ml-2 opacity-40 font-light">°</span>
-                </div>
-                <div className="flex items-center gap-4 mt-6">
-                   <div className="flex flex-col border-l-2 border-surface-tint/20 pl-4">
-                      <span className="text-[9px] uppercase font-label tracking-[0.2em] text-on-surface-variant font-bold opacity-50">Thermal State</span>
-                      <span className="text-xl font-headline font-semibold text-on-surface">{Math.round(current.temperature_2m)}°</span>
-                   </div>
-                   
-                   {/* Recommendation Box - Integrated Next to Temp */}
-                   <div className="ml-6 glass-panel bg-surface-tint/5 border border-surface-tint/10 rounded-2xl p-6 max-w-[320px] shadow-sm backdrop-blur-2xl transition-all hover:bg-surface-tint/10">
-                      <div className="flex items-center gap-3 mb-3 text-surface-tint">
-                         <div className="w-5 h-5 rounded-full bg-surface-tint/10 flex items-center justify-center">
-                            <Info size={12} />
-                         </div>
-                         <span className="text-[10px] font-label font-bold uppercase tracking-[0.2em]">Environmental Advisor</span>
-                      </div>
-                      <p className="text-[12px] leading-relaxed font-label font-bold text-on-surface-variant opacity-90 drop-shadow-sm">
-                         {getClothingRecommendation(current.temperature_2m, current.weather_code)}
-                      </p>
-                   </div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="w-full flex items-center justify-between border-t border-[color-mix(in_srgb,var(--color-outline)_5%,transparent)] pt-10">
-               <div className="flex items-center gap-3 opacity-70 hover:opacity-100 transition-opacity group/status">
-                  <div className="w-2 h-2 rounded-full bg-surface-tint animate-pulse shadow-[0_0_8px_var(--color-surface-tint)]" />
-                  <span className="text-[10px] font-label font-bold uppercase tracking-[0.3em] text-on-surface-variant group-hover:text-surface-tint transition-colors">Atmospheric Stream Active</span>
+          <div className="flex items-end justify-between">
+            <div className="flex flex-col gap-2">
+               <div className="flex items-start">
+                  <span className="text-[160px] leading-[0.8] font-display font-light text-slate-100 tracking-tighter drop-shadow-2xl">
+                    {Math.round(current.temperature_2m)}
+                  </span>
+                  <span className="text-5xl mt-6 ml-4 text-slate-400 font-light italic">°C</span>
                </div>
                
-               <div className="flex gap-4">
-                  <motion.div 
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="w-11 h-11 rounded-full glass-card flex items-center justify-center text-on-surface-variant hover:bg-surface-tint/10 hover:text-surface-tint transition-all cursor-pointer border border-white/5 shadow-inner"
-                  >
-                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-                  </motion.div>
-                  <div className="h-11 px-6 glass-panel bg-surface-tint/10 border-surface-tint/30 rounded-2xl flex items-center justify-center gap-3 text-on-surface font-label font-bold text-[11px] uppercase tracking-[0.2em] shadow-lg">
-                     <span className="w-1 h-1 rounded-full bg-surface-tint" />
-                     Calibrated
-                  </div>
+               <div className="flex items-center gap-5 mt-8 border-l-2 border-white/5 pl-6">
+                 <div className="flex flex-col">
+                    <span className="text-[10px] font-label font-bold text-slate-500 uppercase tracking-widest mb-1">Perception</span>
+                    <span className="text-2xl font-display text-slate-300 font-medium tracking-tight">
+                      Feels like {Math.round(current.apparent_temperature)}°
+                    </span>
+                 </div>
+                 <div className="w-1 h-1 rounded-full bg-slate-700 mx-2" />
+                 <div className="flex flex-col">
+                    <span className="text-[10px] font-label font-bold text-slate-500 uppercase tracking-widest mb-1">Condition</span>
+                    <span className="text-2xl font-display text-slate-300 font-medium tracking-tight capitalize">
+                      {weatherState} Observed
+                    </span>
+                 </div>
                </div>
             </div>
-          </div>
-        </motion.div>
 
-        {/* Metric Grid - Smaller 2x2 Grid */}
-        <motion.div variants={itemVariants}>
+            {/* Advisor Module */}
+            <motion.div 
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="glass-card p-8 rounded-[2.5rem] border border-white/10 max-w-[340px] shadow-2xl backdrop-blur-3xl transition-all duration-300"
+            >
+              <div className="flex items-center gap-4 mb-5">
+                <div className="p-3 rounded-2xl bg-white/5 border border-white/5 shadow-inner">
+                  <Shirt size={22} className="text-slate-100" />
+                </div>
+                <span className="text-slate-100 font-label font-bold text-[11px] uppercase tracking-[0.2em]">Environment Protocol</span>
+              </div>
+              <p className="text-slate-400 text-[13px] leading-[1.6] font-display">
+                {getClothingRecommendation(current.temperature_2m)} Adaptive thermal shielding active.
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </motion.section>
+
+      {/* Analytical View: Metrics & Flow */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-8 flex flex-col gap-10">
+          <HourlyForecast hourly={data.hourly} weatherCode={current.weather_code} />
+          
           <MetricGrid 
             windSpeed={current.wind_speed_10m} 
             humidity={current.relative_humidity_2m} 
             uvIndex={current.uv_index}
             visibility={current.visibility}
+            weatherCode={current.weather_code}
           />
-        </motion.div>
+        </div>
+
+        {/* Temporal Outlook */}
+        <aside className="lg:col-span-4">
+          <motion.div 
+            variants={itemVariants}
+            className="glass-panel h-full rounded-[3.5rem] p-10 flex flex-col gap-10 transition-all duration-1000 neon-cyan"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-1">
+                <h3 className="font-display text-slate-100 text-2xl font-medium tracking-tight">Temporal Projection</h3>
+                <span className="text-[10px] font-label font-bold text-slate-500 uppercase tracking-[0.3em]">7-Day Forecast</span>
+              </div>
+              <Calendar size={22} className="text-slate-400" />
+            </div>
+            
+            <div className="flex flex-col gap-5">
+              {data.daily?.time.slice(0, 7).map((date: string, i: number) => (
+                <motion.div 
+                  key={date} 
+                  whileHover={{ x: 8, backgroundColor: "rgba(255, 255, 255, 0.08)" }}
+                  className="flex items-center justify-between p-5 rounded-[1.5rem] glass-card border border-white/5 group transition-all duration-300 cursor-pointer"
+                >
+                  <div className="flex flex-col">
+                    <span className="text-slate-500 font-label font-bold text-[10px] uppercase tracking-[0.2em] mb-1">
+                      {i === 0 ? "Today" : new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(new Date(date))}
+                    </span>
+                    <span className="text-slate-200 font-display font-medium">{new Date(date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}</span>
+                  </div>
+                  
+                  <div className="opacity-80 group-hover:opacity-100 transition-opacity scale-110">
+                    {getWeatherIcon(data.daily.weather_code[i])}
+                  </div>
+                  
+                  <div className="flex flex-col items-end">
+                    <span className="text-slate-100 font-display font-medium text-xl tracking-tight">{Math.round(data.daily.temperature_2m_max[i])}°</span>
+                    <span className="text-slate-500 font-display font-medium text-sm">{Math.round(data.daily.temperature_2m_min[i])}°</span>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            <button className="mt-8 w-full py-6 rounded-3xl bg-white text-[#020617] font-display font-bold text-xs uppercase tracking-[0.3em] hover:bg-slate-200 transition-all active:scale-95 shadow-[0_25px_50px_-12px_rgba(255,255,255,0.25)]">
+              Initialize Report
+            </button>
+          </motion.div>
+        </aside>
       </div>
-
-      {/* Hourly Forecast Row */}
-      {data.hourly && (
-        <motion.div variants={itemVariants}>
-          <HourlyForecast hourly={data.hourly} />
-        </motion.div>
-      )}
-
-      {/* 7-Day Forecast */}
-      {data.daily && (
-        <motion.div variants={itemVariants} className="w-full mt-6 flex flex-col gap-4">
-          <h3 className="font-body text-on-surface-variant font-medium text-left uppercase text-sm tracking-widest pl-2 drop-shadow-sm">7-Day Outlook</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-4">
-            {data.daily.time.slice(0, 7).map((time: string, index: number) => {
-               const maxTemp = data.daily.temperature_2m_max[index];
-               const minTemp = data.daily.temperature_2m_min[index];
-               const code = data.daily.weather_code[index];
-               const dateObj = new Date(time);
-               const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(dateObj);
-
-               return (
-                  <motion.div 
-                    key={time} 
-                    whileHover={{ scale: 1.05, y: -4 }}
-                    className="glass-panel border-t border-[color-mix(in_srgb,var(--color-surface-tint)_20%,transparent)] rounded-xl p-4 flex flex-col items-center justify-between text-center gap-4 shadow-sm hover:shadow-lg transition-shadow relative overflow-hidden group"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                    <span className="font-label text-on-surface-variant text-xs font-semibold z-10">{index === 0 ? "Today" : dayName}</span>
-                    <div className="scale-75 drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] z-10">{getWeatherIcon(code)}</div>
-                    <div className="flex flex-col z-10">
-                      <span className="text-on-surface font-body font-medium text-lg">{Math.round(maxTemp)}°</span>
-                      <span className="text-outline text-xs font-medium">{Math.round(minTemp)}°</span>
-                    </div>
-                  </motion.div>
-               );
-            })}
-          </div>
-        </motion.div>
-      )}
     </motion.div>
   );
 }
