@@ -7,6 +7,7 @@ import { Search, MapPin, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 export function SearchBar() {
+  const [mounted, setMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [results, setResults] = useState<any[]>([]);
@@ -16,6 +17,11 @@ export function SearchBar() {
   const { getLocation, loading: geoLoading, lat, lon } = useGeolocation();
   const setLocation = useWeatherStore((state) => state.setLocation);
   const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Mount effect to avoid hydration mismatch from browser extensions injecting SVG attributes
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Sync Geolocation to the global store automatically once fetched
   useEffect(() => {
@@ -75,7 +81,11 @@ export function SearchBar() {
     <div ref={wrapperRef} className="relative w-full max-w-md z-50">
       <form onSubmit={handleSearch} className="relative flex items-center group">
         <span className="absolute inset-y-0 left-4 flex items-center text-on-surface-variant transition-colors group-focus-within:text-surface-tint">
-          {isSearching ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
+          {mounted ? (
+            isSearching ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />
+          ) : (
+            <div className="w-[18px] h-[18px]"></div>
+          )}
         </span>
         <input
           type="text"
@@ -94,7 +104,11 @@ export function SearchBar() {
           className="absolute inset-y-0 right-2 flex items-center justify-center w-10 text-on-surface-variant hover:text-surface-tint transition-colors disabled:opacity-50"
           title="Use my location"
         >
-          <MapPin size={18} className={geoLoading ? "animate-pulse text-surface-tint" : ""} />
+          {mounted ? (
+            <MapPin size={18} className={geoLoading ? "animate-pulse text-surface-tint" : ""} />
+          ) : (
+            <div className="w-[18px] h-[18px]"></div>
+          )}
         </button>
       </form>
 

@@ -33,4 +33,6 @@
   - [x] Create `useDebounce` hook
   - [x] Fetch Geocoding data organically while typing
   - [x] Build Autocomplete Dropdown UI with Glassmorphism
+- [x] Resolve Hydration Mismatch in Header/SearchBar
+- [x] Fix Root Layout Hydration Error
 

@@ -67,9 +67,10 @@ All API calls will utilize the App Router's robust fetching capabilities and Ser
 
 ---
 
-## 6. Testing & Performance Plan
+## 6. Testing & Performance Plan (Stability & Optimization)
 
 - **Layout Stability:** All glass panels will have explicit `min-height` and `min-width` via Tailwind (`min-h-[120px]`).
+- **Hydration Guards**: Client-side `hasMounted` pattern implemented for UI stability to prevent SSR hydration mismatches caused by browser extensions modifying SVGs (like Lucide icons). Additionally, `suppressHydrationWarning` is safely applied to the root `<html>` tag to prevent errors from unavoidable extension attribute injections (like Dark Reader).
 - **Skeleton Loading:** Implement `react-loading-skeleton` or Tailwind `animate-pulse` blocks. We will use Next.js `loading.tsx` and React `Suspense` boundaries for progressive rendering.
 - **Responsive Breakpoints:**
   - Mobile (default): Stacked layout.
