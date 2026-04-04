@@ -66,29 +66,34 @@ export function ThreeWeatherStage({ weatherCode }: { weatherCode: number }) {
   const state = get3DWeatherState(weatherCode);
 
   return (
-    <div className="w-full h-full relative pointer-events-none" style={{ 
-      maskImage: "radial-gradient(circle at center, black 40%, transparent 90%)",
-      WebkitMaskImage: "radial-gradient(circle at center, black 40%, transparent 90%)"
-    }}>
+    <div className="w-full h-full relative overflow-hidden">
+      <div 
+        className="absolute inset-0 z-10 pointer-events-none" 
+        style={{ 
+          background: "radial-gradient(circle at 75% 50%, transparent 0%, var(--color-surface) 80%)" 
+        }} 
+      />
       <Canvas 
-        camera={{ position: [0, 0, 12], fov: 35 }} 
+        camera={{ position: [0, 0, 15], fov: 40 }} 
         dpr={[1, 2]}
         className="transition-opacity duration-1000"
+        gl={{ antialias: true, alpha: true }}
       >
-        <ambientLight intensity={0.8} />
-        <directionalLight position={[10, 10, 5]} intensity={2.5} color="#ffffff" />
-        <Environment preset="city" />
+        <ambientLight intensity={1.2} />
+        <pointLight position={[10, 10, 15]} intensity={2} color="#ffffff" />
+        <directionalLight position={[-10, 10, 5]} intensity={1.5} color="#ffffff" />
+        <Environment preset="night" />
         <Suspense fallback={null}>
-          <group position={[3, 0, 0]}>
+          <group position={[5, 0, -2]}>
             {state === "sunny" && <SunnyModel />}
             {state === "cloudy" && <CloudyModel />}
             {state === "rainy" && <RainyModel />}
             {state === "snow" && <SnowModel />}
             {state === "storm" && <RainyModel />}
           </group>
-          <ContactShadows position={[3, -4, 0]} opacity={0.3} scale={15} blur={3} far={6} color="#000000" />
+          <ContactShadows position={[5, -5, 0]} opacity={0.4} scale={20} blur={4} far={8} color="#000000" />
         </Suspense>
-        <OrbitControls enableZoom={false} autoRotate autoRotateSpeed={0.3} maxPolarAngle={Math.PI / 1.8} minPolarAngle={Math.PI / 2.2} />
+        <OrbitControls enableZoom={false} autoRotate autoRotateSpeed={0.5} maxPolarAngle={Math.PI / 1.5} minPolarAngle={Math.PI / 2.5} />
         <Preload all />
       </Canvas>
     </div>

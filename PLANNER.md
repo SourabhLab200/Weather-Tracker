@@ -96,10 +96,14 @@ All API calls will utilize the App Router's robust fetching capabilities and Ser
 - [x] **Phase 4: Visual Polish & 3D Integration**
   - [x] Integrate Framer Motion for staggered card loads and transition sizing.
   - [x] **Immersive 3D Background Strategy**: Shifted from discrete 3D icons to a full-container background for the Current Weather hero. Integrated absolute positioning, z-index layering (text at z-10, 3D at z-0), and soft alpha-mask shaders to seamlessly blend R3F models with the glassmorphic shell.
-- [ ] **Phase 5: Advanced APIs & Data**
-  - [ ] Apply skeleton loaders to all `Suspense` boundaries.
-  - [ ] Build and insert the `ClothingAdvisor` feature.
-  - [ ] Implement `HistoryChart` with historical archive Open-Meteo endpoint.
+- [ ] **Phase 5: Feature Parity & Dashboard Refinement**
+  - [x] Minimalist Full-Width Dashboard Refactor (Sidebar Deprecated).
+  - [x] Header-Integrated Navigation (Dashboard, History, Favorites).
+  - [x] Build 24-Hour Atmospheric Flow horizontal scroll.
+  - [x] Refactor Metrics into 2x2 grid for high-density telemetry.
+  - [ ] Develop Historical Data Widget with Archive API integration.
+  - [ ] Create Footer Favorites (Tracked Coordinates) with localStorage.
+  - **Client Component Strategy**: All interactive components using Framer Motion or Three.js are explicitly marked with `'use client';` for full SSR compatibility.
 - [ ] **Phase 6: Polish & Performance Optimization**
   - [ ] Refine micro-animations and interactions.
   - [ ] Perform Lighthouse audit and finalize responsive tweaks.

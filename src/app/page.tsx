@@ -4,22 +4,17 @@ import { WeatherInit } from "@/components/WeatherInit";
 
 export default function Home() {
   return (
-    <main className="min-h-screen relative flex flex-col">
-      {/* Dynamic Background Base */}
-      <div className="absolute inset-0 bg-gradient-to-br from-surface to-surface-container-low -z-10 transition-colors duration-1000" />
+    <main className="min-h-screen relative flex flex-col items-center bg-surface w-full overflow-x-hidden">
+      {/* Ambient Overlay Layer */}
+      <div className="fixed inset-0 bg-gradient-to-br from-surface via-surface-container-low to-surface -z-10" />
       
-      <Header />
-      <WeatherInit />
-      
-      <div className="flex-1 flex flex-col items-center justify-start pt-12 p-6 text-center">
-        <h1 className="text-4xl md:text-5xl font-display font-medium tracking-tighter text-on-surface mb-2">
-          Atmospheric Precision
-        </h1>
-        <p className="text-sm text-on-surface-variant max-w-lg mb-8 font-light">
-          Calibrate your environmental sensors manually or via GPS.
-        </p>
+      <div className="w-full max-w-[1440px] px-6 lg:px-12 flex flex-col items-center justify-start relative z-10 py-10">
+        <Header />
+        <WeatherInit />
         
-        <WeatherDisplay />
+        <div className="w-full flex flex-col items-center justify-start mt-8">
+          <WeatherDisplay />
+        </div>
       </div>
     </main>
   );
